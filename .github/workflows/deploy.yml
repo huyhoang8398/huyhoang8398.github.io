@@ -6,6 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
   pages: write
   id-token: write
@@ -23,6 +24,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: docker build --target static --output dist .
+      # While Pages is set to "Deploy from a branch", GitHub also publishes the raw
+      # source on every push. Let that finish first so the built site wins.
+      # Not needed once Settings > Pages > Source is "GitHub Actions".
+      - name: Wait for the branch deployment
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for _ in $(seq 30); do
+            left=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs?head_sha=$GITHUB_SHA&per_page=50" \
+              --jq '[.workflow_runs[] | select(.name == "pages build and deployment" and .status != "completed")] | length')
+            [ "$left" = 0 ] && break
+            sleep 4
+          done
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
