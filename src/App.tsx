@@ -1,4 +1,5 @@
 import { Component, lazy, Suspense, useEffect, type ReactNode } from "react";
+import { Decode } from "./Decode";
 import { machines } from "./machines";
 import { useRack } from "./store";
 
@@ -45,7 +46,7 @@ export function App() {
         <div className="panel" aria-live="polite">
           {machine ? (
             <div key={machine.id}>
-              <h1>{machine.name}</h1>
+              <h1 data-name={machine.name}><Decode text={machine.name} /></h1>
               <h2>{machine.role}</h2>
               <p>{machine.text}</p>
               {machine.links && (
@@ -53,9 +54,9 @@ export function App() {
               )}
             </div>
           ) : (
-            <div>
-              <h1>I keep servers running.</h1>
-              <h2>SRE / DevOps engineer in Paris, and Sublime Text developer</h2>
+            <div key="home">
+              <h1 data-name="home"><Decode text="I keep servers running." /></h1>
+              <h2>SRE / DevOps engineer in Paris, and Sublime Text maintainer</h2>
               <p>This rack is my career. Open a machine, or pull the plug.</p>
             </div>
           )}

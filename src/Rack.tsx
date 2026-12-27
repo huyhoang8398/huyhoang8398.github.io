@@ -2,6 +2,7 @@ import { RoundedBox } from "@react-three/drei";
 import { useFrame, type ThreeEvent } from "@react-three/fiber";
 import { useMemo, useRef, useState } from "react";
 import { CanvasTexture, CubicBezierCurve3, MathUtils, SRGBColorSpace, Vector3, type Group, type MeshStandardMaterial } from "three";
+import { FONT } from "./glyphs";
 import { machines, type Machine } from "./machines";
 import { calm, useRack } from "./store";
 
@@ -11,8 +12,8 @@ const D = 4.4;
 const FRONT = D / 2;
 const BASE = 0.55;
 const UPS = 2 * U;
-const INK = "#1b1440";
-const STEEL = "#cfcbe0";
+const INK = "#0a1a12";
+const STEEL = "#33493d";
 
 const stack = machines.reduce((sum, m) => sum + m.units, 0) * U;
 const NETWORK = 2 * U;
@@ -38,13 +39,13 @@ function useFace(name: string, year: string, colour: string, units: number) {
     canvas.width = 1200;
     canvas.height = h;
     const c = canvas.getContext("2d")!;
-    c.fillStyle = colour;
+    c.fillStyle = "#04100a";
     c.fillRect(0, 0, 1200, h);
-    c.fillStyle = INK;
+    c.fillStyle = colour;
     c.textBaseline = "middle";
-    c.font = `800 ${units === 2 ? 112 : 78}px "Archivo Variable", sans-serif`;
+    c.font = `${units === 2 ? 118 : 84}px ${FONT}`;
     c.fillText(name, 56, h / 2 + 5);
-    c.font = '600 44px "Archivo Variable", sans-serif';
+    c.font = `50px ${FONT}`;
     c.textAlign = "right";
     c.fillText(year, 1010, h / 2 + 4);
     const map = new CanvasTexture(canvas);
@@ -84,7 +85,7 @@ function Fan({ x, size, up }: { x: number; size: number; up: boolean }) {
         {[0, 1, 2].map((i) => (
           <mesh key={i} rotation-z={(i * Math.PI) / 3}>
             <boxGeometry args={[size * 0.82, size * 0.17, 0.04]} />
-            <meshStandardMaterial color="#ff6a3d" />
+            <meshStandardMaterial color="#00ff66" />
           </mesh>
         ))}
       </group>
@@ -101,7 +102,7 @@ function Insides({ machine, up }: { machine: Machine; up: boolean }) {
     <>
       <mesh position={[0, floor + 0.02, -0.55]} receiveShadow>
         <boxGeometry args={[W - 0.6, 0.04, 2.9]} />
-        <meshStandardMaterial color="#1f8a5b" roughness={0.7} />
+        <meshStandardMaterial color="#0d4a2b" roughness={0.7} />
       </mesh>
       <group position={[0, 0, 1.15]}>
         {[-1.5, -0.75, 0, 0.75, 1.5].map((x) => <Fan key={x} x={x} size={h * 0.82} up={up} />)}
@@ -111,7 +112,7 @@ function Insides({ machine, up }: { machine: Machine; up: boolean }) {
           {Array.from({ length: 7 }, (_, i) => (
             <mesh key={i} position={[(i - 3) * 0.1, tall / 2, 0]} castShadow>
               <boxGeometry args={[0.045, tall, 0.8]} />
-              <meshStandardMaterial color="#e4e2ee" metalness={0.7} roughness={0.3} />
+              <meshStandardMaterial color="#9fb8aa" metalness={0.7} roughness={0.3} />
             </mesh>
           ))}
           {[-0.6, -0.5, 0.5, 0.6].map((dx) => (
@@ -125,7 +126,7 @@ function Insides({ machine, up }: { machine: Machine; up: boolean }) {
       {[-1.35, -0.45, 0.45, 1.35].map((x) => (
         <mesh key={x} position={[x, floor + tall * 0.35, -1.45]} castShadow>
           <boxGeometry args={[0.72, tall * 0.7, 0.8]} />
-          <meshStandardMaterial color={x > 1 ? "#ffd23f" : INK} roughness={0.5} />
+          <meshStandardMaterial color={x > 1 ? "#00ff66" : INK} roughness={0.5} />
         </mesh>
       ))}
     </>
@@ -167,11 +168,11 @@ function Server({ machine, index }: { machine: Machine; index: number }) {
       </mesh>
       <Insides machine={machine} up={up} />
       <RoundedBox args={[W + 0.2, h, 0.12]} radius={0.04} position-z={FRONT - 0.04} castShadow>
-        <meshStandardMaterial color={machine.colour} roughness={0.5} />
+        <meshStandardMaterial color="#1b3527" metalness={0.5} roughness={0.35} emissive={machine.colour} emissiveIntensity={open || hover ? 0.35 : 0} />
       </RoundedBox>
       <mesh position={[0, 0, FRONT + 0.023]}>
         <planeGeometry args={[W, h - 0.06]} />
-        <meshStandardMaterial map={face} roughness={0.5} />
+        <meshStandardMaterial color="#000" emissive="#fff" emissiveMap={face} emissiveIntensity={up ? 1 : 0.12} roughness={0.35} />
       </mesh>
       {[0, 1, 2].map((i) => <Led key={i} x={1.75 + i * 0.2} y={0} up={up} seed={i} />)}
       {[-1, 1].map((side) => (
@@ -187,8 +188,8 @@ function Server({ machine, index }: { machine: Machine; index: number }) {
 const PORTS = 16;
 const portX = (i: number) => (i - (PORTS - 1) / 2) * 0.265;
 const CABLES = [
-  [0, 1, "#ffd23f"], [1, 0, "#8fd3ff"], [3, 4, "#ff9ecb"], [4, 2, "#ffffff"], [6, 7, "#8ee6b0"],
-  [8, 6, "#ffd23f"], [9, 11, "#8fd3ff"], [11, 9, "#ff9ecb"], [13, 13, "#ffffff"], [14, 15, "#ffd23f"],
+  [0, 1, "#00ff66"], [1, 0, "#2dffc4"], [3, 4, "#b8ff3d"], [4, 2, "#e6fff0"], [6, 7, "#2fd672"],
+  [8, 6, "#00ff66"], [9, 11, "#2dffc4"], [11, 9, "#b8ff3d"], [13, 13, "#e6fff0"], [14, 15, "#00ff66"],
 ] as const;
 
 /** Patch panel over a switch, joined by cables. */
@@ -208,12 +209,12 @@ function Network() {
         <group key={y} position-y={y}>
           <mesh castShadow receiveShadow>
             <boxGeometry args={[W + 0.2, U - 0.05, D * 0.98]} />
-            <meshStandardMaterial color={row ? "#3a2f78" : INK} roughness={0.5} />
+            <meshStandardMaterial color={row ? "#123323" : INK} roughness={0.5} />
           </mesh>
           {Array.from({ length: PORTS }, (_, i) => (
             <mesh key={i} position={[portX(i), 0, D * 0.49]}>
               <boxGeometry args={[0.18, 0.18, 0.03]} />
-              <meshStandardMaterial color="#0c0822" />
+              <meshStandardMaterial color="#020805" />
             </mesh>
           ))}
           {row === 1 && [1, 4, 7, 11, 15].map((p, i) => <Led key={p} x={portX(p)} y={0.17} up={up} seed={i + 1} />)}
@@ -233,16 +234,16 @@ function Network() {
 function Battery() {
   const mains = useRack((s) => s.mains);
   const pullPlug = useRack((s) => s.pullPlug);
-  const face = useFace("Do not press", "", "#ffffff", 2);
+  const face = useFace("Do not press", "", "#ff3b52", 2);
   return (
     <group position-y={BASE + UPS / 2}>
       <mesh castShadow receiveShadow>
         <boxGeometry args={[W + 0.2, UPS - 0.05, D]} />
-        <meshStandardMaterial color="#ffffff" roughness={0.5} />
+        <meshStandardMaterial color="#14281d" metalness={0.5} roughness={0.4} />
       </mesh>
       <mesh position-z={FRONT + 0.005}>
         <planeGeometry args={[W, UPS - 0.12]} />
-        <meshStandardMaterial map={face} roughness={0.5} />
+        <meshStandardMaterial color="#000" emissive="#fff" emissiveMap={face} roughness={0.35} />
       </mesh>
       <group position={[1.6, 0, FRONT]} {...pointer}
         onClick={(e) => { e.stopPropagation(); if (e.delta < 6) pullPlug(); }}>
@@ -271,7 +272,7 @@ export function Rack() {
           </mesh>
           <mesh position-y={0.17} rotation-z={Math.PI / 2} castShadow>
             <cylinderGeometry args={[0.17, 0.17, 0.14, 24]} />
-            <meshStandardMaterial color="#2a2060" />
+            <meshStandardMaterial color="#1c3a2a" />
           </mesh>
         </group>
       )))}

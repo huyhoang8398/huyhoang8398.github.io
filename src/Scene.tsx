@@ -4,13 +4,13 @@ import { Bloom, EffectComposer } from "@react-three/postprocessing";
 import { Suspense, use, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Color, MathUtils, type DirectionalLight, type HemisphereLight, type PerspectiveCamera, type PointLight } from "three";
 import { Floor, ringAtPointer } from "./Floor";
+import { fontReady } from "./glyphs";
+import { Rain, splash } from "./Rain";
 import { Rack, HEIGHT, machineY } from "./Rack";
 import { calm, useRack } from "./store";
 
-const ROOM = new Color("#ff6a3d");
-const DARK = new Color("#160a1c");
-// Machine names are painted on with this font, so it has to be ready first.
-const font = document.fonts.load('800 80px "Archivo Variable"').catch(() => []);
+const ROOM = new Color("#010a05");
+const DARK = new Color("#0a0104");
 
 /** Room light. Falls to almost nothing when the plug is pulled. */
 function Lights() {
@@ -24,9 +24,9 @@ function Lights() {
     const { mains } = useRack.getState();
     level.current = calm ? Number(mains) : MathUtils.damp(level.current, mains ? 1 : 0, mains ? 5 : 14, dt);
     const l = level.current;
-    key.current.intensity = 0.05 + 2.6 * l;
-    fill.current.intensity = 0.12 + 1.0 * l;
-    scene.environmentIntensity = 0.04 + 0.5 * l;
+    key.current.intensity = 0.05 + 2.1 * l;
+    fill.current.intensity = 0.1 + 0.7 * l;
+    scene.environmentIntensity = 0.04 + 0.75 * l;
     (scene.background as Color).lerpColors(DARK, ROOM, l);
     alarm.current.intensity = (1 - l) * (calm ? 14 : 10 + 9 * Math.sin(clock.elapsedTime * 5));
   });
@@ -35,11 +35,11 @@ function Lights() {
       <directionalLight ref={key} position={[-5, 9, 8]} castShadow shadow-mapSize={[2048, 2048]} shadow-bias={-0.0004} shadow-normalBias={0.03} shadow-radius={5}>
         <orthographicCamera attach="shadow-camera" args={[-8, 8, 8, -8, 0.5, 32]} />
       </directionalLight>
-      <hemisphereLight ref={fill} args={["#ffffff", "#ff8a5c"]} />
+      <hemisphereLight ref={fill} args={["#d8ffe6", "#00ff66"]} />
       <pointLight ref={alarm} position={[0, 0.8, 4.6]} color="#ff2338" distance={14} />
       <Environment resolution={128} frames={1}>
         <Lightformer form="rect" intensity={3} position={[-5, 4, 5]} scale={[4, 8, 1]} target={[0, 0, 0]} />
-        <Lightformer form="rect" intensity={1.5} position={[6, 2, 3]} scale={[3, 8, 1]} color="#ffd9c7" target={[0, 0, 0]} />
+        <Lightformer form="rect" intensity={1.5} position={[6, 2, 3]} scale={[3, 8, 1]} color="#5dffa0" target={[0, 0, 0]} />
         <Lightformer form="rect" intensity={2} position={[0, 8, 0]} scale={[8, 8, 1]} target={[0, 0, 0]} />
       </Environment>
     </>
@@ -85,22 +85,21 @@ function Camera() {
 }
 
 function Contents() {
-  use(font);
-  return <Rack />;
+  use(fontReady);
+  return <><Rain /><Floor /><Rack /></>;
 }
 
 export default function Scene() {
   const [dpr, setDpr] = useState(Math.min(2, devicePixelRatio));
   return (
     <Canvas shadows="percentage" dpr={dpr} camera={{ fov: 28, near: 1, far: 90, position: [-13, 9, 20] }}
-      onPointerMissed={() => { ringAtPointer(); useRack.setState({ selected: null }); }}>
+      onPointerMissed={() => { ringAtPointer(); splash(); useRack.setState({ selected: null }); }}>
       <PerformanceMonitor onDecline={() => setDpr((d) => Math.max(0.75, d - 0.5))} />
       <Lights />
       <Suspense><Contents /></Suspense>
       <Camera />
-      <Floor />
       <EffectComposer multisampling={4}>
-        <Bloom mipmapBlur intensity={0.7} luminanceThreshold={1.05} luminanceSmoothing={0.1} />
+        <Bloom mipmapBlur intensity={0.8} luminanceThreshold={0.75} luminanceSmoothing={0.3} />
       </EffectComposer>
     </Canvas>
   );
