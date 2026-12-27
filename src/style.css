@@ -1,0 +1,52 @@
+:root { --room: #ff6a3d; --ink: #1b1440; }
+*, *::before, *::after { box-sizing: border-box; }
+body { margin: 0; background: var(--room); }
+h1, h2, p, ul { margin: 0; padding: 0; list-style: none; }
+
+.app {
+  position: relative; height: 100dvh; min-height: 34rem; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: space-between;
+  padding: clamp(1.1rem, 2.4vw, 2rem) clamp(1.25rem, 4vw, 3.5rem);
+  color: var(--ink); transition: color 0.5s;
+  font: 500 1.0625rem/1.5 "Archivo Variable", "Segoe UI", sans-serif;
+  pointer-events: none; /* drags reach the rack behind the text */
+}
+.app[data-dark="true"] { color: #ffe9df; }
+.app > :not(.scene) { position: relative; }
+.app a, .app button { pointer-events: auto; }
+.scene { position: absolute; inset: 0; pointer-events: auto; cursor: grab; }
+.scene:active { cursor: grabbing; }
+.scene canvas { touch-action: none; }
+
+a { color: inherit; text-decoration-thickness: 1px; text-underline-offset: 0.22em; }
+a:hover { text-decoration-thickness: 3px; }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; border-radius: 4px; }
+
+header, nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.4rem; }
+header { justify-content: space-between; }
+
+main { width: min(40vw, 29rem); }
+h1 { font-size: clamp(2.75rem, 6vw, 5.5rem); font-weight: 800; font-stretch: 118%; line-height: 0.92; letter-spacing: -0.045em; text-wrap: balance; }
+h2 { font-size: 1.25rem; font-weight: 700; line-height: 1.25; margin: 1.4rem 0 0.35rem; }
+.links { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin-top: 0.6rem; }
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem 1rem; margin-top: 1.5rem; min-height: 3rem; }
+.controls p { font-variant-numeric: tabular-nums; }
+.plug { font: inherit; font-weight: 700; color: white; background: var(--ink); border: 0; border-radius: 8px; padding: 0.75rem 1.2rem; cursor: pointer; }
+.plug:active { transform: translateY(2px); }
+.plug[aria-disabled="true"] { background: #d3142b; cursor: default; }
+
+.machines { max-width: 29rem; display: flex; flex-wrap: wrap; gap: 0.35rem 1.3rem; }
+.machines button { font: inherit; color: inherit; background: none; border: 0; padding: 0.35rem 0; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; }
+.machines button::before { content: ""; width: 1.1rem; height: 0.55rem; border-radius: 2px; background: var(--c); }
+.machines button[data-up="false"]::before { opacity: 0.2; }
+.machines button:hover, .machines button[aria-pressed="true"] { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 0.3em; }
+
+@media (max-width: 52rem) {
+  .app { font-size: 1rem; justify-content: flex-start; min-height: 40rem; }
+  main { width: 100%; margin-top: auto; }
+  .panel { min-height: 12.5rem; display: flex; align-items: flex-end; }
+  h1 { font-size: clamp(2.3rem, 10.5vw, 4rem); }
+  h2 { font-size: 1.125rem; margin-top: 0.7rem; }
+  .controls { margin-top: 0.9rem; }
+  .machines { margin-top: 0.9rem; gap: 0.1rem 1.1rem; }
+}

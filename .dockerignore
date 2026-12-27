@@ -1,0 +1,9 @@
+.git
+.github
+node_modules
+dist
+Dockerfile
+compose.yaml
+.gitlab-ci.yml
+.npm
+public

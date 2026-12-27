@@ -1,0 +1,21 @@
+services:
+  # docker compose up -d --build
+  web:
+    build: .
+    image: huyhoang8398.github.io
+    ports: ["${PORT:-8080}:8080"]
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+
+  # Live reload while editing: docker compose up dev
+  dev:
+    profiles: [dev]
+    build: { context: ., target: build }
+    command: npx vite --host 0.0.0.0
+    ports: ["5173:5173"]
+    volumes:
+      - ./src:/app/src
+      - ./index.html:/app/index.html
